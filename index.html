@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tile Job Cost Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h1>Tile Job Cost Calculator</h1>
+
+    <section id="customer-details">
+        <h2>🧑 Customer Details</h2>
+        <div>
+            <label for="customer-name">Name:</label>
+            <input type="text" id="customer-name" placeholder="John Doe">
+        </div>
+        <div>
+            <label for="customer-address">Address:</label>
+            <input type="text" id="customer-address" placeholder="123 Main St, Anytown">
+        </div>
+        <div>
+            <label for="customer-email">Email:</label>
+            <input type="email" id="customer-email" placeholder="john.doe@example.com">
+        </div>
+        <div>
+            <label for="customer-phone">Phone:</label>
+            <input type="tel" id="customer-phone" placeholder="07123456789">
+        </div>
+    </section>
+
+    <hr>
+
+    <section id="duration">
+        <h2>🗓️ Job Duration</h2>
+        <div>
+            <label for="estimated-days">Estimated Days on Job:</label>
+            <input type="number" id="estimated-days" value="1" min="1" oninput="calculateCost()">
+        </div>
+        <p>Sundries Cost Estimate: £<span id="sundries-cost">0.00</span></p>
+    </section>
+
+    <hr>
+
+    <section id="measurements">
+        <h2>📏 Measurement Areas</h2>
+        <div id="job-area-container"></div>
+        <button onclick="addJobArea()">+ Add New Job Area</button>
+        <h3 class="total-display">Total Tiled Area (All Areas): <span id="total-sqm-all">0.00</span> m²</h3>
+    </section>
+
+    <hr>
+
+    <section id="extras">
+        <h2>🛠️ Extra Work & Detail (Entire Job)</h2>
+        <div>
+            <label for="sockets">Number of Sockets/Cutouts:</label>
+            <input type="number" id="sockets" value="0" min="0" oninput="calculateCost()">
+        </div>
+        <div>
+            <label for="miters">Linear Meters of Miters (m):</label>
+            <input type="number" id="miters" value="0" min="0" step="0.1" oninput="calculateCost()">
+        </div>
+        <div>
+            <label for="niches">Number of Shower Niches:</label>
+            <input type="number" id="niches" value="0" min="0" oninput="calculateCost()">
+        </div>
+        <div>
+            <label for="niche-size">Niche Size/Complexity:</label>
+            <select id="niche-size" onchange="calculateCost()">
+                <option value="simple">Simple (Standard)</option>
+                <option value="complex">Complex (Large/Shelves)</option>
+            </select>
+        </div>
+    </section>
+
+    <hr>
+
+    <section id="materials-supply">
+        <h2>Supply Details</h2>
+        <div>
+            <label for="trim-meters">Total Linear Meters of Trim (m):</label>
+            <input type="number" id="trim-meters" value="0" min="0" step="0.1" oninput="calculateCost()">
+        </div>
+        <br>
+        <div>
+            <input type="checkbox" id="customer-supplying" onchange="calculateCost()">
+            <label for="customer-supplying"><strong>Customer is supplying all materials</strong></label>
+        </div>
+        <div class="indent">
+            <label for="extra-adhesive">Charge for Adhesive Bags (if customer supplies other materials):</label>
+            <input type="number" id="extra-adhesive" value="0" min="0" oninput="calculateCost()">
+            <small> (Only applies if "Customer supplying" is checked)</small>
+        </div>
+    </section>
+
+    <hr>
+
+    <section id="misc-costs">
+        <h2>📝 Notes & Extra Costs</h2>
+        <div>
+            <label for="job-notes">Job Notes (for quote email):</label>
+            <textarea id="job-notes" rows="4" placeholder="e.g., Access is difficult, protect new flooring, etc."></textarea>
+        </div>
+        <div>
+            <label for="extra-cost-reason">Extra Labour Cost:</label>
+            <select id="extra-cost-reason" onchange="calculateCost()">
+                <option value="none">None</option>
+                <option value="build-out">Build Out</option>
+                <option value="awkward">Awkward Tiling</option>
+                <option value="other">Other</option>
+            </select>
+            <label for="extra-cost-amount">Cost (£):</label>
+            <input type="number" id="extra-cost-amount" value="0" min="0" oninput="calculateCost()">
+        </div>
+    </section>
+    
+    <hr>
+
+    <section id="discount-section">
+        <h2>💸 Discount</h2>
+        <div>
+            <input type="checkbox" id="apply-discount" onchange="calculateCost()">
+            <label for="apply-discount"><strong>Apply Contractor Discount</strong></label>
+        </div>
+        <div class="indent">
+            <select id="discount-rate" onchange="calculateCost()">
+                <option value="10">10%</option>
+                <option value="12.5">12.5%</option>
+            </select>
+        </div>
+    </section>
+
+    <hr>
+    
+    <section id="results">
+        <h2>📈 Estimated Cost Summary</h2>
+        <button class="calculate-btn" onclick="calculateCost()">Calculate Total Cost</button>
+        
+        <p>Tile Material Cost: £<span id="material-cost">0.00</span></p>
+        <p>Adhesive/Paste Cost (<span id="adhesive-bags">0</span> bags): £<span id="adhesive-cost">0.00</span></p>
+        <p>Trim Cost (<span id="trim-lengths">0</span> lengths): £<span id="trim-cost">0.00</span></p>
+        
+        <p class="labour-breakdown">Base Tiling Labour: £<span id="base-labour-cost">0.00</span></p>
+        <p class="labour-breakdown">Substrate Prep Labour: £<span id="prep-labour-cost">0.00</span></p>
+        <p class="labour-breakdown">Extras Labour (Sockets, Miters, Niches): £<span id="extras-labour-cost">0.00</span></p>
+        <p class="labour-breakdown">Misc Labour (Build out, etc.): £<span id="misc-labour-cost">0.00</span></p>
+        <p><strong>Total Labour Cost: £<span id="labour-cost">0.00</span></strong></p>
+        
+        <p>Total Sundries Cost: £<span id="sundries-final-cost">0.00</span></p>
+        
+        <p class="summary-line"><strong>Subtotal: £<span id="subtotal">0.00</span></strong></p>
+        <p class="summary-line" id="discount-display-line" style="display: none;">Discount (<span id="discount-percent-display">0</span>%): -£<span id="discount-amount">0.00</span></p>
+        <p class="grand-total"><strong>GRAND TOTAL ESTIMATE: £<span id="grand-total">0.00</span></strong></p>
+        
+        <button class="generate-email-btn" onclick="generateEmail()">Generate Email Quote</button>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
